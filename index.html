@@ -1,0 +1,1336 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>청주농고 고교학점제 수학 신청 시스템</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Black+Han+Sans&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green-dark: #1a3d2b;
+    --green-mid: #2d6a4f;
+    --green-light: #52b788;
+    --green-pale: #b7e4c7;
+    --cream: #f8f5f0;
+    --brown: #6b4c2a;
+    --gold: #e9c46a;
+    --red: #e63946;
+    --white: #ffffff;
+    --gray: #6c757d;
+    --light-gray: #f0f0f0;
+    --shadow: 0 4px 20px rgba(0,0,0,0.12);
+    --radius: 12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background: var(--cream);
+    color: var(--green-dark);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--green-dark);
+    color: white;
+    padding: 0;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 220px; height: 220px;
+    border-radius: 50%;
+    background: rgba(82,183,136,0.15);
+  }
+  header::after {
+    content: '';
+    position: absolute;
+    bottom: -40px; left: 40px;
+    width: 140px; height: 140px;
+    border-radius: 50%;
+    background: rgba(82,183,136,0.1);
+  }
+  .header-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 28px 32px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    position: relative;
+    z-index: 1;
+  }
+  .header-badge {
+    background: var(--green-light);
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 20px;
+    letter-spacing: 1px;
+  }
+  .header-title {
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: 26px;
+    letter-spacing: -0.5px;
+  }
+  .header-sub {
+    font-size: 13px;
+    color: var(--green-pale);
+    margin-top: 2px;
+  }
+  .header-stats {
+    margin-left: auto;
+    display: flex;
+    gap: 24px;
+  }
+  .hstat {
+    text-align: center;
+  }
+  .hstat-num {
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--gold);
+  }
+  .hstat-label {
+    font-size: 11px;
+    color: var(--green-pale);
+    margin-top: 1px;
+  }
+
+  /* MAIN LAYOUT */
+  .main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 28px 20px;
+  }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 24px;
+    background: white;
+    padding: 6px;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+  .tab-btn {
+    flex: 1;
+    padding: 10px 16px;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    background: transparent;
+    color: var(--gray);
+    transition: all 0.2s;
+  }
+  .tab-btn.active {
+    background: var(--green-dark);
+    color: white;
+    font-weight: 700;
+  }
+  .tab-btn:hover:not(.active) {
+    background: var(--light-gray);
+    color: var(--green-dark);
+  }
+
+  /* PANELS */
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* CARDS */
+  .card {
+    background: white;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  .card-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--green-dark);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-title .dot {
+    width: 10px; height: 10px;
+    background: var(--green-light);
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  /* SUBJECT GRID */
+  .subject-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  .subject-card {
+    border: 2px solid #e8e8e8;
+    border-radius: 10px;
+    padding: 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .subject-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--green-light);
+    transform: scaleX(0);
+    transition: transform 0.2s;
+  }
+  .subject-card:hover {
+    border-color: var(--green-light);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(45,106,79,0.15);
+  }
+  .subject-card:hover::before { transform: scaleX(1); }
+  .subject-card.selected {
+    border-color: var(--green-mid);
+    background: #f0faf4;
+  }
+  .subject-card.selected::before { transform: scaleX(1); background: var(--green-mid); }
+  .subject-card.full {
+    border-color: #ddd;
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+  .subject-card.full:hover { transform: none; box-shadow: none; }
+  .subject-name {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--green-dark);
+    margin-bottom: 6px;
+  }
+  .subject-desc {
+    font-size: 12px;
+    color: var(--gray);
+    margin-bottom: 10px;
+    line-height: 1.4;
+  }
+  .subject-bar-wrap {
+    background: #f0f0f0;
+    border-radius: 4px;
+    height: 6px;
+    overflow: hidden;
+  }
+  .subject-bar {
+    height: 100%;
+    border-radius: 4px;
+    background: var(--green-light);
+    transition: width 0.4s ease;
+  }
+  .subject-bar.danger { background: var(--red); }
+  .subject-bar.warning { background: var(--gold); }
+  .subject-count {
+    font-size: 12px;
+    color: var(--gray);
+    margin-top: 5px;
+    text-align: right;
+  }
+  .full-badge {
+    display: inline-block;
+    background: #fee2e2;
+    color: var(--red);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 10px;
+    margin-left: 6px;
+  }
+
+  /* STUDENT SELECTOR */
+  .controls-row {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  select, input[type=text] {
+    padding: 9px 14px;
+    border: 1.5px solid #ddd;
+    border-radius: 8px;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 13px;
+    color: var(--green-dark);
+    background: white;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  select:focus, input[type=text]:focus {
+    border-color: var(--green-light);
+  }
+
+  /* STUDENT TABLE */
+  .student-table-wrap {
+    overflow-x: auto;
+    max-height: 380px;
+    overflow-y: auto;
+    border-radius: 8px;
+    border: 1px solid #e8e8e8;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  thead {
+    background: var(--green-dark);
+    color: white;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+  th {
+    padding: 11px 14px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 12px;
+    letter-spacing: 0.5px;
+  }
+  td {
+    padding: 10px 14px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+  tr:hover td { background: #f8fdf9; }
+  .status-badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .status-pending { background: #fef9c3; color: #854d0e; }
+  .status-assigned { background: #dcfce7; color: #166534; }
+  .status-displaced { background: #fee2e2; color: #991b1b; }
+  .status-reassigned { background: #dbeafe; color: #1e40af; }
+
+  /* SIMULATION SECTION */
+  .sim-controls {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    padding: 11px 22px;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .btn-primary {
+    background: var(--green-mid);
+    color: white;
+  }
+  .btn-primary:hover { background: var(--green-dark); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(45,106,79,0.3); }
+  .btn-secondary {
+    background: var(--light-gray);
+    color: var(--green-dark);
+  }
+  .btn-secondary:hover { background: #ddd; }
+  .btn-danger {
+    background: var(--red);
+    color: white;
+  }
+  .btn-danger:hover { background: #c0392b; }
+  .btn-gold {
+    background: var(--gold);
+    color: var(--green-dark);
+  }
+  .btn-gold:hover { background: #d4a017; }
+
+  /* RESULT GRID */
+  .result-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  .result-card {
+    border-radius: 10px;
+    padding: 16px;
+    border: 1.5px solid #e0e0e0;
+  }
+  .result-card-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--green-dark);
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .result-count {
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--green-mid);
+  }
+  .result-count.over { color: var(--red); }
+  .result-sub {
+    font-size: 11px;
+    color: var(--gray);
+    margin-top: 2px;
+  }
+
+  /* NOTIFICATION */
+  .notification {
+    background: #ecfdf5;
+    border: 1.5px solid var(--green-light);
+    border-radius: 10px;
+    padding: 14px 18px;
+    font-size: 13px;
+    color: var(--green-dark);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .notification.warning {
+    background: #fffbeb;
+    border-color: var(--gold);
+  }
+  .notification.error {
+    background: #fef2f2;
+    border-color: var(--red);
+  }
+  .notification-icon { font-size: 18px; flex-shrink: 0; }
+
+  /* DISPLACED LOG */
+  .displaced-log {
+    background: #fef2f2;
+    border-radius: 10px;
+    padding: 16px;
+    margin-top: 12px;
+  }
+  .displaced-log-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--red);
+    margin-bottom: 10px;
+  }
+  .displaced-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 0;
+    border-bottom: 1px solid #fecaca;
+    font-size: 13px;
+  }
+  .displaced-item:last-child { border-bottom: none; }
+  .arrow { color: var(--green-light); font-weight: 700; }
+
+  /* PROGRESS BAR */
+  .progress-section {
+    margin: 20px 0;
+  }
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--gray);
+    margin-bottom: 5px;
+  }
+  .progress-bar-wrap {
+    background: #e9ecef;
+    border-radius: 10px;
+    height: 10px;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    border-radius: 10px;
+    background: linear-gradient(90deg, var(--green-light), var(--green-mid));
+    transition: width 0.5s ease;
+  }
+
+  /* LOG */
+  .log-area {
+    background: #1e2d2a;
+    color: #a8d5b5;
+    border-radius: 8px;
+    padding: 16px;
+    font-family: monospace;
+    font-size: 12px;
+    max-height: 200px;
+    overflow-y: auto;
+    line-height: 1.7;
+  }
+  .log-area .log-time { color: #52b788; }
+  .log-area .log-warn { color: #fbbf24; }
+  .log-area .log-err { color: #f87171; }
+  .log-area .log-ok { color: #6ee7b7; }
+
+  /* FINAL RESULT TABLE */
+  .final-table-wrap {
+    overflow: auto;
+    max-height: 500px;
+    border-radius: 8px;
+    border: 1px solid #e8e8e8;
+  }
+  .subject-chip {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    background: #dcfce7;
+    color: #166534;
+  }
+  .subject-chip.reassigned {
+    background: #dbeafe;
+    color: #1e40af;
+  }
+
+  /* SCROLL */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 3px; }
+  ::-webkit-scrollbar-thumb { background: #c1c1c1; border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: #a1a1a1; }
+
+  /* SUMMARY SECTION */
+  .summary-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  .summary-stat {
+    background: white;
+    border-radius: 10px;
+    padding: 18px;
+    box-shadow: var(--shadow);
+    text-align: center;
+    border-top: 3px solid var(--green-light);
+  }
+  .summary-stat.red { border-top-color: var(--red); }
+  .summary-stat.gold { border-top-color: var(--gold); }
+  .summary-stat.blue { border-top-color: #3b82f6; }
+  .sstat-num {
+    font-size: 28px;
+    font-weight: 900;
+    color: var(--green-dark);
+  }
+  .sstat-label {
+    font-size: 12px;
+    color: var(--gray);
+    margin-top: 4px;
+  }
+
+  /* CHART BAR */
+  .chart-wrap {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    height: 160px;
+    padding: 0 8px;
+    margin-bottom: 6px;
+  }
+  .chart-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100%;
+    justify-content: flex-end;
+  }
+  .chart-bar {
+    width: 100%;
+    border-radius: 4px 4px 0 0;
+    transition: height 0.5s ease;
+    position: relative;
+    min-height: 4px;
+  }
+  .chart-bar-val {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--green-dark);
+    margin-bottom: 3px;
+  }
+  .chart-label {
+    font-size: 10px;
+    color: var(--gray);
+    margin-top: 5px;
+    text-align: center;
+  }
+  .chart-limit-line {
+    position: absolute;
+    width: 100%;
+    height: 2px;
+    background: var(--red);
+    bottom: 0;
+    opacity: 0.4;
+  }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  @media (max-width: 768px) {
+    .subject-grid { grid-template-columns: 1fr 1fr; }
+    .result-grid { grid-template-columns: 1fr 1fr; }
+    .summary-row { grid-template-columns: 1fr 1fr; }
+    .two-col { grid-template-columns: 1fr; }
+    .header-stats { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div>
+      <div class="header-badge">2학기 수강신청</div>
+      <div class="header-title">🌱 청주농고 고교학점제</div>
+      <div class="header-sub">전공 선택 수학 신청 시뮬레이션 시스템</div>
+    </div>
+    <div class="header-stats">
+      <div class="hstat">
+        <div class="hstat-num" id="hstat-total">254</div>
+        <div class="hstat-label">전체 학생</div>
+      </div>
+      <div class="hstat">
+        <div class="hstat-num">9</div>
+        <div class="hstat-label">개설 전공</div>
+      </div>
+      <div class="hstat">
+        <div class="hstat-num">20</div>
+        <div class="hstat-label">과목당 정원</div>
+      </div>
+      <div class="hstat">
+        <div class="hstat-num" id="hstat-applied">0</div>
+        <div class="hstat-label">신청 완료</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="main">
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('apply')">📝 수강 신청</button>
+    <button class="tab-btn" onclick="switchTab('simulate')">⚡ 일괄 시뮬레이션</button>
+    <button class="tab-btn" onclick="switchTab('result')">📊 배정 결과</button>
+    <button class="tab-btn" onclick="switchTab('status')">📋 현황 조회</button>
+  </div>
+
+  <!-- 수강신청 탭 -->
+  <div class="panel active" id="panel-apply">
+    <div class="two-col">
+      <div>
+        <div class="card">
+          <div class="card-title"><span class="dot"></span> 학생 선택</div>
+          <div class="controls-row">
+            <select id="sel-class" onchange="filterStudents()">
+              <option value="">-- 반 선택 --</option>
+              <option value="1">1반 도시농업</option>
+              <option value="2">2반 생활원예</option>
+              <option value="3">3반 생활환경</option>
+              <option value="4">4반 조경</option>
+              <option value="5">5반 농업토목</option>
+              <option value="6">6반 동물자원</option>
+              <option value="7">7반 반려동물</option>
+              <option value="8">8반 식품가공1</option>
+              <option value="9">9반 식품가공2</option>
+              <option value="10">10반 바이오산업</option>
+            </select>
+            <input type="text" id="search-name" placeholder="이름 검색..." oninput="filterStudents()" style="flex:1">
+          </div>
+          <div class="student-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>반</th><th>번호</th><th>성명</th><th>성별</th><th>상태</th><th>선택</th>
+                </tr>
+              </thead>
+              <tbody id="student-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <div class="card-title"><span class="dot"></span> 전공 과목 선택</div>
+          <div id="selected-student-info" style="margin-bottom:14px; padding:12px; background:#f0faf4; border-radius:8px; font-size:13px; color:var(--gray); display:none;">
+            <strong id="sel-stu-name" style="color:var(--green-dark)"></strong>
+            <span id="sel-stu-class" style="margin-left:8px;"></span>
+          </div>
+          <div id="no-student-msg" style="padding:20px; text-align:center; color:var(--gray); font-size:13px;">
+            ← 학생을 먼저 선택하세요
+          </div>
+          <div class="subject-grid" id="subject-grid-apply"></div>
+          <div id="apply-btn-wrap" style="margin-top:16px; display:none;">
+            <button class="btn btn-primary" onclick="applySubject()" style="width:100%">✅ 신청 완료</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 시뮬레이션 탭 -->
+  <div class="panel" id="panel-simulate">
+    <div class="card">
+      <div class="card-title"><span class="dot"></span> 일괄 랜덤 시뮬레이션</div>
+      <div class="notification">
+        <span class="notification-icon">💡</span>
+        <div>전체 학생 254명의 수강신청을 랜덤으로 시뮬레이션합니다. 정원(20명) 초과 시 추첨으로 탈락자를 선정하고, 탈락자는 여유 전공에 자동 배정됩니다.</div>
+      </div>
+      <div class="sim-controls">
+        <button class="btn btn-primary" onclick="runFullSimulation()">🎲 전체 랜덤 시뮬레이션 실행</button>
+        <button class="btn btn-gold" onclick="runBiasedSimulation()">📈 편향 시뮬레이션 (인기 전공 편중)</button>
+        <button class="btn btn-secondary" onclick="resetAll()">🔄 초기화</button>
+      </div>
+      <div class="progress-section" id="sim-progress-wrap" style="display:none;">
+        <div class="progress-label">
+          <span>시뮬레이션 진행 중...</span>
+          <span id="sim-progress-pct">0%</span>
+        </div>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar" id="sim-progress-bar" style="width:0%"></div>
+        </div>
+      </div>
+      <div class="card-title" style="margin-top:20px;"><span class="dot"></span> 실시간 배정 현황</div>
+      <div class="result-grid" id="sim-result-grid"></div>
+      <div class="card-title" style="margin-top:4px;"><span class="dot"></span> 처리 로그</div>
+      <div class="log-area" id="sim-log">시뮬레이션을 실행하면 로그가 표시됩니다.</div>
+    </div>
+  </div>
+
+  <!-- 배정 결과 탭 -->
+  <div class="panel" id="panel-result">
+    <div class="summary-row" id="summary-row">
+      <div class="summary-stat">
+        <div class="sstat-num" id="res-total-applied">0</div>
+        <div class="sstat-label">신청 완료 학생</div>
+      </div>
+      <div class="summary-stat red">
+        <div class="sstat-num" id="res-total-displaced">0</div>
+        <div class="sstat-label">탈락 후 재배정</div>
+      </div>
+      <div class="summary-stat gold">
+        <div class="sstat-num" id="res-over-count">0</div>
+        <div class="sstat-label">정원 초과 전공</div>
+      </div>
+      <div class="summary-stat blue">
+        <div class="sstat-num" id="res-pending">0</div>
+        <div class="sstat-label">미신청 학생</div>
+      </div>
+    </div>
+
+    <!-- 과목별 막대 차트 -->
+    <div class="card" id="chart-card">
+      <div class="card-title"><span class="dot"></span> 전공별 신청 현황 차트 <span style="font-size:11px; font-weight:400; color:var(--gray); margin-left:8px;">─ 빨간선: 정원(20명)</span></div>
+      <div id="chart-wrap" class="chart-wrap"></div>
+      <div id="chart-labels" style="display:flex; gap:8px; padding:0 8px;"></div>
+    </div>
+
+    <!-- 탈락자 재배정 상세 -->
+    <div class="card" id="displaced-card" style="display:none;">
+      <div class="card-title" style="color:var(--red)"><span class="dot" style="background:var(--red)"></span> 탈락 및 재배정 내역</div>
+      <div id="displaced-log-inner"></div>
+    </div>
+
+    <!-- 최종 배정 목록 -->
+    <div class="card">
+      <div class="card-title"><span class="dot"></span> 최종 배정 결과 목록</div>
+      <div class="controls-row">
+        <select id="filter-subject" onchange="renderResultTable()">
+          <option value="">전체 전공</option>
+        </select>
+        <select id="filter-status" onchange="renderResultTable()">
+          <option value="">전체 상태</option>
+          <option value="assigned">정상 배정</option>
+          <option value="displaced">탈락→재배정</option>
+          <option value="pending">미신청</option>
+        </select>
+        <input type="text" id="filter-name" placeholder="이름 검색..." oninput="renderResultTable()" style="flex:1">
+      </div>
+      <div class="final-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>반</th><th>번호</th><th>성명</th><th>성별</th>
+              <th>1지망</th><th>최종배정</th><th>상태</th>
+            </tr>
+          </thead>
+          <tbody id="result-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 현황 탭 -->
+  <div class="panel" id="panel-status">
+    <div class="card">
+      <div class="card-title"><span class="dot"></span> 전공별 신청 현황</div>
+      <div class="subject-grid" id="status-subject-grid"></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="dot"></span> 학과별 전공 선호도</div>
+      <div id="class-pref-table"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ========== DATA ==========
+const CLASSES = [
+  {num:1, name:'도시농업'},{num:2, name:'생활원예'},{num:3, name:'생활환경'},
+  {num:4, name:'조경'},{num:5, name:'농업토목'},{num:6, name:'동물자원'},
+  {num:7, name:'반려동물'},{num:8, name:'식품가공1'},{num:9, name:'식품가공2'},
+  {num:10, name:'바이오산업'}
+];
+
+const SUBJECTS = [
+  {id:1, name:'전공1', desc:'식물생산기초 이론 및 실습'},
+  {id:2, name:'전공2', desc:'동물사육 관리기초'},
+  {id:3, name:'전공3', desc:'환경농업과 지속가능성'},
+  {id:4, name:'전공4', desc:'조경설계 및 시공'},
+  {id:5, name:'전공5', desc:'농업토목 측량 기초'},
+  {id:6, name:'전공6', desc:'식품가공 기술 기초'},
+  {id:7, name:'전공7', desc:'반려동물 행동과 훈련'},
+  {id:8, name:'전공8', desc:'바이오산업 연구 기초'},
+  {id:9, name:'전공9', desc:'스마트팜 융합기술'},
+];
+
+const CAPACITY = 20;
+
+// Raw student data
+const RAW_STUDENTS = [
+  // 1반 도시농업 (23명)
+  [1,1,'KIM SERGEI','남'],[1,2,'김도현','남'],[1,3,'김미솔','여'],[1,4,'김정인','남'],[1,5,'남건우','남'],
+  [1,6,'노유영','여'],[1,7,'노태윤','남'],[1,8,'민재원','남'],[1,9,'배현수','남'],[1,10,'안지혁','남'],
+  [1,11,'어진우','남'],[1,12,'오세호','남'],[1,13,'유승민','남'],[1,14,'이재융','남'],[1,15,'이종민','남'],
+  [1,16,'이지석','남'],[1,17,'이현준','남'],[1,18,'임현빈','남'],[1,19,'전승재','남'],[1,20,'전홍찬','남'],
+  [1,21,'정찬호','남'],[1,22,'조민석','남'],[1,23,'최준혁','남'],
+  // 2반 생활원예 (23명)
+  [2,1,'강은서','여'],[2,2,'강주현','여'],[2,3,'김가현','여'],[2,4,'김나연','여'],[2,5,'김아현','여'],
+  [2,6,'김주찬','남'],[2,7,'김지영','여'],[2,8,'남가은','여'],[2,9,'민준서','남'],[2,10,'박서진','남'],
+  [2,11,'변규리','여'],[2,12,'서민재','남'],[2,13,'안예지','여'],[2,14,'안현수','남'],[2,15,'연은지','여'],
+  [2,16,'이시현','여'],[2,17,'이아율','여'],[2,18,'이예빈','여'],[2,19,'이유주','여'],[2,20,'이지윤','여'],
+  [2,21,'이채원','여'],[2,22,'임세진','여'],[2,23,'정소연','여'],
+  // 3반 생활환경 (23명)
+  [3,1,'LISERGEY','남'],[3,2,'공예은','여'],[3,3,'김동연','남'],[3,4,'박선우','여'],[3,5,'박재범','남'],
+  [3,6,'박종규','남'],[3,7,'서수경','여'],[3,8,'송건용','남'],[3,9,'신태주','남'],[3,10,'신해선','여'],
+  [3,11,'안태준','남'],[3,12,'연정호','남'],[3,13,'유원상','남'],[3,14,'유주환','남'],[3,15,'이기범','남'],
+  [3,16,'이재서','남'],[3,17,'정재훈','남'],[3,18,'정초운','남'],[3,19,'조재형','남'],[3,20,'주하은','여'],
+  [3,21,'최민서','남'],[3,22,'최서준','남'],[3,23,'한재원','남'],
+  // 4반 조경 (23명)
+  [4,1,'구민석','남'],[4,2,'구한비','여'],[4,3,'김건호','남'],[4,4,'김건희','남'],[4,5,'김기범','남'],
+  [4,6,'김시승','남'],[4,7,'김시율','남'],[4,8,'김태양','남'],[4,9,'노민우','남'],[4,10,'박서현','여'],
+  [4,11,'박준영','남'],[4,12,'박지후','남'],[4,13,'유준환','남'],[4,14,'이민석','남'],[4,15,'이서연','여'],
+  [4,16,'이준희','남'],[4,17,'이해나','여'],[4,18,'이현수','남'],[4,19,'정유빈','여'],[4,20,'조은상','남'],
+  [4,21,'최진우','남'],[4,22,'한동훈','남'],[4,23,'허준서','남'],
+  // 5반 농업토목 (23명)
+  [5,1,'강현지','여'],[5,2,'구본도','남'],[5,3,'김규민','남'],[5,4,'김동우','남'],[5,5,'김민규','남'],
+  [5,6,'김시웅','남'],[5,7,'김윤섭','남'],[5,8,'류현중','남'],[5,9,'모현준','남'],[5,10,'박종우','남'],
+  [5,11,'백지호','남'],[5,12,'안시우','남'],[5,13,'연현빈','남'],[5,14,'오승현','남'],[5,15,'오준서','남'],
+  [5,16,'윤희찬','남'],[5,17,'이도건','남'],[5,18,'이태균','남'],[5,19,'정태빈','남'],[5,20,'조정윤','남'],
+  [5,21,'최우진','남'],[5,22,'한지훈','남'],[5,23,'홍민기','남'],
+  // 6반 동물자원 (23명)
+  [6,1,'강개림','여'],[6,2,'강지우','여'],[6,3,'김명진','여'],[6,4,'김의현','남'],[6,5,'김주향','여'],
+  [6,6,'김진헌','남'],[6,7,'나혜원','여'],[6,8,'박수빈','여'],[6,9,'박재준','남'],[6,10,'배은유','여'],
+  [6,11,'심승찬','남'],[6,12,'오승태','남'],[6,13,'오하윤','여'],[6,14,'우창훈','남'],[6,15,'이승우','남'],
+  [6,16,'이정우','남'],[6,17,'장재혁','남'],[6,18,'정민지','여'],[6,19,'조은기','남'],[6,20,'최승빈','남'],
+  [6,21,'최지은','여'],[6,22,'한소희','여'],[6,23,'황도현','남'],
+  // 7반 반려동물 (24명)
+  [7,1,'강동현','남'],[7,2,'고준기','남'],[7,3,'김규리','여'],[7,4,'김다은','여'],[7,5,'김벼리','여'],
+  [7,6,'김현조','남'],[7,7,'류예빈','여'],[7,8,'박보연','여'],[7,9,'박서희','여'],[7,10,'박은별','여'],
+  [7,11,'반세윤','여'],[7,12,'송태민','남'],[7,13,'신하연','여'],[7,14,'연도은','여'],[7,15,'오재호','남'],
+  [7,16,'윤은지','여'],[7,17,'이민선','여'],[7,18,'이서연','여'],[7,19,'이유선','여'],[7,20,'이해령','여'],
+  [7,21,'장하윤','여'],[7,22,'정다인','여'],[7,23,'조수빈','여'],[7,24,'최지수','여'],
+  // 8반 식품가공1 (23명)
+  [8,1,'강현진','여'],[8,2,'권도연','남'],[8,3,'김동범','남'],[8,4,'김솔','여'],[8,5,'김연아','여'],
+  [8,6,'김현찬','남'],[8,7,'노유담','여'],[8,8,'백지은','여'],[8,9,'서수진','여'],[8,10,'서지성','남'],
+  [8,11,'손마루','남'],[8,12,'심영진','남'],[8,13,'오아린','여'],[8,14,'이아영','여'],[8,15,'이원혁','남'],
+  [8,16,'이주연','여'],[8,17,'이태석','남'],[8,18,'이현수','남'],[8,19,'이혜원','여'],[8,20,'정다예','여'],
+  [8,21,'최서우','남'],[8,22,'최유나','여'],[8,23,'황현성','남'],
+  // 9반 식품가공2 (23명)
+  [9,1,'강민호','남'],[9,2,'강희주','여'],[9,3,'김기범','남'],[9,4,'김단비','여'],[9,5,'김민솔','여'],
+  [9,6,'문태민','남'],[9,7,'박요셉','남'],[9,8,'박지현','여'],[9,9,'박채민','여'],[9,10,'박채연','여'],
+  [9,11,'반주현','남'],[9,12,'변지섭','남'],[9,13,'안지연','여'],[9,14,'이경민','여'],[9,15,'이민균','남'],
+  [9,16,'이예은','여'],[9,17,'이예준','남'],[9,18,'이은희','여'],[9,19,'이재하','남'],[9,20,'장서영','여'],
+  [9,21,'전태연','여'],[9,22,'조영롱','남'],[9,23,'조예지','여'],
+  // 10반 바이오산업 (23명)
+  [10,1,'김민준','남'],[10,2,'김시윤','남'],[10,3,'김연범','남'],[10,4,'김영윤','남'],[10,5,'김주원','남'],
+  [10,6,'김태우','남'],[10,7,'노수정','여'],[10,8,'박경민','남'],[10,9,'박유민','남'],[10,10,'신재혁','남'],
+  [10,11,'신희경','여'],[10,12,'양나윤','여'],[10,13,'양승주','남'],[10,14,'연민준','남'],[10,15,'유승호','남'],
+  [10,16,'이민호','남'],[10,17,'이수민','여'],[10,18,'이재율','남'],[10,19,'이준혁','남'],[10,20,'이창민','남'],
+  [10,21,'정호준','남'],[10,22,'조민준','남'],[10,23,'최현우','남'],
+];
+
+// ========== STATE ==========
+let students = RAW_STUDENTS.map(([cls, num, name, gender]) => ({
+  id: `${cls}-${num}`,
+  cls, num, name, gender,
+  chosen: null,      // 1지망 전공 id
+  assigned: null,    // 최종 배정 전공 id
+  status: 'pending', // pending | assigned | displaced | reassigned
+}));
+
+let selectedStudentId = null;
+let logs = [];
+
+// ========== HELPERS ==========
+function getSubjectCounts() {
+  const counts = {};
+  SUBJECTS.forEach(s => counts[s.id] = 0);
+  students.forEach(st => {
+    if (st.assigned !== null) counts[st.assigned] = (counts[st.assigned] || 0) + 1;
+  });
+  return counts;
+}
+
+function getAppliedCount() {
+  return students.filter(s => s.chosen !== null).length;
+}
+
+function addLog(msg, type='') {
+  const now = new Date();
+  const time = now.toTimeString().slice(0,8);
+  logs.unshift({time, msg, type});
+  if (logs.length > 100) logs.pop();
+  renderLog();
+}
+
+function renderLog() {
+  const el = document.getElementById('sim-log');
+  if (!el) return;
+  el.innerHTML = logs.map(l => {
+    let cls = '';
+    if (l.type === 'warn') cls = 'log-warn';
+    else if (l.type === 'err') cls = 'log-err';
+    else if (l.type === 'ok') cls = 'log-ok';
+    return `<div><span class="log-time">[${l.time}]</span> <span class="${cls}">${l.msg}</span></div>`;
+  }).join('');
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function getClassName(cls) {
+  return CLASSES.find(c => c.num === cls)?.name || '';
+}
+
+// ========== TAB ==========
+function switchTab(tab) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(`panel-${tab}`).classList.add('active');
+  event.target.classList.add('active');
+  if (tab === 'result') renderResultPage();
+  if (tab === 'status') renderStatusPage();
+}
+
+// ========== STUDENT LIST ==========
+function filterStudents() {
+  const cls = document.getElementById('sel-class').value;
+  const name = document.getElementById('search-name').value.toLowerCase();
+  renderStudentTable(cls ? parseInt(cls) : null, name);
+}
+
+function renderStudentTable(filterCls, filterName) {
+  const tbody = document.getElementById('student-tbody');
+  let list = students;
+  if (filterCls) list = list.filter(s => s.cls === filterCls);
+  if (filterName) list = list.filter(s => s.name.toLowerCase().includes(filterName));
+
+  tbody.innerHTML = list.map(s => {
+    const statusHtml = {
+      pending: '<span class="status-badge status-pending">미신청</span>',
+      assigned: '<span class="status-badge status-assigned">배정완료</span>',
+      displaced: '<span class="status-badge status-displaced">탈락</span>',
+      reassigned: '<span class="status-badge status-reassigned">재배정</span>',
+    }[s.status] || '';
+    return `<tr onclick="selectStudent('${s.id}')" style="cursor:pointer; ${selectedStudentId===s.id?'background:#f0faf4;':''}">
+      <td>${s.cls}반</td>
+      <td>${s.num}</td>
+      <td><strong>${s.name}</strong></td>
+      <td>${s.gender}성</td>
+      <td>${statusHtml}</td>
+      <td><button onclick="event.stopPropagation(); selectStudent('${s.id}')" style="padding:4px 10px; border:1.5px solid var(--green-light); border-radius:6px; background:white; color:var(--green-mid); font-size:12px; cursor:pointer; font-family:inherit;">선택</button></td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="6" style="text-align:center; padding:20px; color:var(--gray);">학생이 없습니다</td></tr>';
+}
+
+function selectStudent(id) {
+  selectedStudentId = id;
+  const s = students.find(st => st.id === id);
+  if (!s) return;
+  filterStudents();
+  const infoEl = document.getElementById('selected-student-info');
+  infoEl.style.display = 'block';
+  document.getElementById('sel-stu-name').textContent = s.name;
+  document.getElementById('sel-stu-class').textContent = `${s.cls}반 ${getClassName(s.cls)} | ${s.num}번 | ${s.gender}성`;
+  document.getElementById('no-student-msg').style.display = 'none';
+  document.getElementById('apply-btn-wrap').style.display = 'block';
+  renderSubjectGridApply(s);
+}
+
+function renderSubjectGridApply(student) {
+  const counts = getSubjectCounts();
+  const grid = document.getElementById('subject-grid-apply');
+  grid.innerHTML = SUBJECTS.map(subj => {
+    const cnt = counts[subj.id] || 0;
+    const pct = Math.min(100, (cnt / CAPACITY) * 100);
+    const isFull = cnt >= CAPACITY;
+    const isSelected = student.chosen === subj.id;
+    let barCls = pct >= 100 ? 'danger' : pct >= 75 ? 'warning' : '';
+    const fullBadge = isFull ? '<span class="full-badge">마감</span>' : '';
+    return `<div class="subject-card ${isSelected ? 'selected' : ''} ${isFull && !isSelected ? 'full' : ''}" 
+      onclick="selectSubjectApply(${subj.id})">
+      <div class="subject-name">${subj.name}${fullBadge}</div>
+      <div class="subject-desc">${subj.desc}</div>
+      <div class="subject-bar-wrap"><div class="subject-bar ${barCls}" style="width:${pct}%"></div></div>
+      <div class="subject-count">${cnt} / ${CAPACITY}명</div>
+    </div>`;
+  }).join('');
+}
+
+let applySelectedSubject = null;
+function selectSubjectApply(subjId) {
+  if (!selectedStudentId) return;
+  applySelectedSubject = subjId;
+  const s = students.find(st => st.id === selectedStudentId);
+  // temporarily highlight
+  const grid = document.getElementById('subject-grid-apply');
+  grid.querySelectorAll('.subject-card').forEach((el, i) => {
+    el.classList.toggle('selected', SUBJECTS[i].id === subjId);
+  });
+}
+
+function applySubject() {
+  if (!selectedStudentId || !applySelectedSubject) {
+    alert('학생과 전공을 모두 선택해주세요.');
+    return;
+  }
+  const s = students.find(st => st.id === selectedStudentId);
+  s.chosen = applySelectedSubject;
+  s.assigned = applySelectedSubject;
+  s.status = 'assigned';
+  addLog(`${s.name}(${s.cls}반) → ${SUBJECTS.find(sub=>sub.id===applySelectedSubject)?.name} 신청 완료`, 'ok');
+  document.getElementById('hstat-applied').textContent = getAppliedCount();
+  renderSubjectGridApply(s);
+  filterStudents();
+}
+
+// ========== SIMULATION ==========
+async function runFullSimulation() {
+  resetAll(false);
+  addLog('=== 전체 랜덤 시뮬레이션 시작 ===', 'ok');
+  await simulateWithWeights(SUBJECTS.map(() => 1));
+}
+
+async function runBiasedSimulation() {
+  resetAll(false);
+  addLog('=== 편향 시뮬레이션 시작 (전공7, 9 인기 편중) ===', 'warn');
+  // 전공7, 9에 3배 가중치
+  const weights = [1, 1, 1, 1, 1, 1, 3, 1, 3];
+  await simulateWithWeights(weights);
+}
+
+async function simulateWithWeights(weights) {
+  const progressWrap = document.getElementById('sim-progress-wrap');
+  const progressBar = document.getElementById('sim-progress-bar');
+  const progressPct = document.getElementById('sim-progress-pct');
+  progressWrap.style.display = 'block';
+
+  // Step 1: Random assignment
+  const shuffled = shuffle([...students]);
+  for (let i = 0; i < shuffled.length; i++) {
+    const s = shuffled[i];
+    const total = weights.reduce((a, b) => a + b, 0);
+    let r = Math.random() * total;
+    let chosen = 1;
+    for (let j = 0; j < weights.length; j++) {
+      r -= weights[j];
+      if (r <= 0) { chosen = SUBJECTS[j].id; break; }
+    }
+    s.chosen = chosen;
+    s.assigned = chosen;
+    s.status = 'assigned';
+
+    const pct = Math.round(((i + 1) / shuffled.length) * 50);
+    progressBar.style.width = pct + '%';
+    progressPct.textContent = pct + '%';
+    if (i % 30 === 0) await sleep(10);
+  }
+
+  addLog(`254명 신청 완료 → 추첨 처리 시작`, '');
+
+  // Step 2: Check overflow and displace
+  const subjectBuckets = {};
+  SUBJECTS.forEach(s => subjectBuckets[s.id] = []);
+  shuffled.forEach(s => subjectBuckets[s.assigned].push(s));
+
+  const displaced = [];
+  for (const subj of SUBJECTS) {
+    const bucket = subjectBuckets[subj.id];
+    if (bucket.length > CAPACITY) {
+      const over = bucket.length - CAPACITY;
+      addLog(`[${subj.name}] 신청 ${bucket.length}명 → 정원 초과 ${over}명 탈락 추첨`, 'warn');
+      // shuffle and keep first 20
+      const shuffledBucket = shuffle(bucket);
+      const kept = shuffledBucket.slice(0, CAPACITY);
+      const removed = shuffledBucket.slice(CAPACITY);
+      kept.forEach(s => { s.status = 'assigned'; });
+      removed.forEach(s => {
+        s.status = 'displaced';
+        s.assigned = null;
+        displaced.push(s);
+        addLog(`  ❌ ${s.name}(${s.cls}반) 탈락`, 'err');
+      });
+    }
+  }
+
+  progressBar.style.width = '70%';
+  progressPct.textContent = '70%';
+
+  // Step 3: Reassign displaced
+  if (displaced.length > 0) {
+    addLog(`=== 탈락자 ${displaced.length}명 자동 재배정 시작 ===`, 'warn');
+    for (const s of displaced) {
+      // Find subjects with available slots
+      const counts = {};
+      SUBJECTS.forEach(sub => counts[sub.id] = 0);
+      students.forEach(st => { if (st.assigned !== null) counts[st.assigned]++; });
+      const available = SUBJECTS.filter(sub => counts[sub.id] < CAPACITY);
+      if (available.length > 0) {
+        const pick = available[Math.floor(Math.random() * available.length)];
+        s.assigned = pick.id;
+        s.status = 'reassigned';
+        addLog(`  ✅ ${s.name}(${s.cls}반) → ${pick.name} 재배정`, 'ok');
+      } else {
+        addLog(`  ⚠️ ${s.name}(${s.cls}반) 배정 불가 (전체 정원 초과)`, 'err');
+      }
+      await sleep(5);
+    }
+  } else {
+    addLog('탈락자 없음 - 모든 학생 1지망 배정 완료! 🎉', 'ok');
+  }
+
+  progressBar.style.width = '100%';
+  progressPct.textContent = '100%';
+
+  document.getElementById('hstat-applied').textContent = getAppliedCount();
+  addLog('=== 시뮬레이션 완료 ===', 'ok');
+  renderSimResultGrid();
+  filterStudents();
+
+  setTimeout(() => { progressWrap.style.display = 'none'; }, 1500);
+}
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+function renderSimResultGrid() {
+  const counts = getSubjectCounts();
+  const grid = document.getElementById('sim-result-grid');
+  grid.innerHTML = SUBJECTS.map(subj => {
+    const cnt = counts[subj.id] || 0;
+    const isOver = cnt > CAPACITY;
+    const pct = Math.min(100, (cnt / CAPACITY) * 100);
+    return `<div class="result-card">
+      <div class="result-card-title">
+        <span>${subj.name}</span>
+        ${isOver ? '<span style="font-size:11px; color:var(--red);">⚠️ 초과</span>' : ''}
+      </div>
+      <div class="result-count ${isOver ? 'over' : ''}">${cnt}</div>
+      <div class="result-sub">정원 ${CAPACITY}명 | ${cnt > CAPACITY ? '+' + (cnt-CAPACITY) + ' 초과' : cnt < CAPACITY ? (CAPACITY-cnt) + ' 여유' : '정원 충족'}</div>
+      <div class="subject-bar-wrap" style="margin-top:8px;">
+        <div class="subject-bar ${pct>=100?'danger':pct>=75?'warning':''}" style="width:${pct}%"></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ========== RESET ==========
+function resetAll(showMsg=true) {
+  students.forEach(s => {
+    s.chosen = null;
+    s.assigned = null;
+    s.status = 'pending';
+  });
+  selectedStudentId = null;
+  applySelectedSubject = null;
+  logs = [];
+  renderLog();
+  document.getElementById('hstat-applied').textContent = 0;
+  document.getElementById('sim-result-grid').innerHTML = '';
+  document.getElementById('sim-progress-wrap').style.display = 'none';
+  filterStudents();
+  if (showMsg) addLog('초기화 완료', 'ok');
+}
+
+// ========== RESULT PAGE ==========
+function renderResultPage() {
+  const total = students.filter(s => s.assigned !== null).length;
+  const displaced = students.filter(s => s.status === 'displaced' || s.status === 'reassigned').length;
+  const counts = getSubjectCounts();
+  const over = SUBJECTS.filter(s => (counts[s.id]||0) > CAPACITY).length;
+  const pending = students.filter(s => s.status === 'pending').length;
+
+  document.getElementById('res-total-applied').textContent = total;
+  document.getElementById('res-total-displaced').textContent = displaced;
+  document.getElementById('res-over-count').textContent = over;
+  document.getElementById('res-pending').textContent = pending;
+
+  renderChart(counts);
+  renderDisplacedCard();
+  renderResultTable();
+
+  const filterSubj = document.getElementById('filter-subject');
+  filterSubj.innerHTML = '<option value="">전체 전공</option>' +
+    SUBJECTS.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+}
+
+function renderChart(counts) {
+  const maxVal = Math.max(...SUBJECTS.map(s => counts[s.id]||0), CAPACITY + 2);
+  const wrap = document.getElementById('chart-wrap');
+  const labels = document.getElementById('chart-labels');
+
+  const colors = ['#52b788','#40916c','#74c69d','#2d6a4f','#95d5b2','#b7e4c7','#1b4332','#081c15','#d8f3dc'];
+
+  wrap.innerHTML = SUBJECTS.map((subj, i) => {
+    const cnt = counts[subj.id] || 0;
+    const heightPct = (cnt / maxVal) * 100;
+    const isOver = cnt > CAPACITY;
+    const limitH = (CAPACITY / maxVal) * 100;
+    return `<div class="chart-col">
+      <div class="chart-bar-val">${cnt}</div>
+      <div class="chart-bar" style="height:${heightPct}%; background:${isOver ? '#e63946' : colors[i]}; position:relative;">
+        <div style="position:absolute; bottom:${(limitH/heightPct * 100)}%; width:100%; height:2px; background:#e63946; opacity:0.6;"></div>
+      </div>
+    </div>`;
+  }).join('');
+
+  labels.innerHTML = SUBJECTS.map(s => `<div style="flex:1; text-align:center; font-size:10px; color:var(--gray);">${s.name}</div>`).join('');
+}
+
+function renderDisplacedCard() {
+  const displacedStudents = students.filter(s => s.status === 'reassigned');
+  const card = document.getElementById('displaced-card');
+  if (displacedStudents.length === 0) { card.style.display = 'none'; return; }
+  card.style.display = 'block';
+  document.getElementById('displaced-log-inner').innerHTML = `
+    <div class="displaced-log">
+      <div class="displaced-log-title">⚠️ 재배정 학생 ${displacedStudents.length}명</div>
+      ${displacedStudents.map(s => `<div class="displaced-item">
+        <strong>${s.name}</strong>
+        <span style="color:var(--gray);">${s.cls}반</span>
+        <span style="color:var(--gray);">1지망: ${SUBJECTS.find(sub=>sub.id===s.chosen)?.name||'-'}</span>
+        <span class="arrow">→</span>
+        <span style="color:#1e40af; font-weight:700;">재배정: ${SUBJECTS.find(sub=>sub.id===s.assigned)?.name||'미배정'}</span>
+      </div>`).join('')}
+    </div>`;
+}
+
+function renderResultTable() {
+  const filterSubj = parseInt(document.getElementById('filter-subject').value) || null;
+  const filterStatus = document.getElementById('filter-status').value;
+  const filterName = document.getElementById('filter-name').value.toLowerCase();
+
+  let list = students;
+  if (filterSubj) list = list.filter(s => s.assigned === filterSubj);
+  if (filterStatus) list = list.filter(s => s.status === filterStatus);
+  if (filterName) list = list.filter(s => s.name.toLowerCase().includes(filterName));
+
+  const statusMap = {
+    pending: '<span class="status-badge status-pending">미신청</span>',
+    assigned: '<span class="status-badge status-assigned">정상배정</span>',
+    displaced: '<span class="status-badge status-displaced">탈락</span>',
+    reassigned: '<span class="status-badge status-reassigned">재배정</span>',
+  };
+
+  document.getElementById('result-tbody').innerHTML = list.map(s => {
+    const firstChoice = SUBJECTS.find(sub => sub.id === s.chosen)?.name || '-';
+    const final = SUBJECTS.find(sub => sub.id === s.assigned)?.name;
+    const chipCls = s.status === 'reassigned' ? 'reassigned' : '';
+    return `<tr>
+      <td>${s.cls}반 ${getClassName(s.cls)}</td>
+      <td>${s.num}</td>
+      <td><strong>${s.name}</strong></td>
+      <td>${s.gender}성</td>
+      <td>${firstChoice}</td>
+      <td>${final ? `<span class="subject-chip ${chipCls}">${final}</span>` : '<span style="color:#ccc">-</span>'}</td>
+      <td>${statusMap[s.status] || ''}</td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="7" style="text-align:center; padding:20px; color:var(--gray);">결과 없음</td></tr>';
+}
+
+// ========== STATUS PAGE ==========
+function renderStatusPage() {
+  const counts = getSubjectCounts();
+  const grid = document.getElementById('status-subject-grid');
+  grid.innerHTML = SUBJECTS.map(subj => {
+    const cnt = counts[subj.id] || 0;
+    const pct = Math.min(100, (cnt / CAPACITY) * 100);
+    const isFull = cnt >= CAPACITY;
+    let barCls = pct >= 100 ? 'danger' : pct >= 75 ? 'warning' : '';
+    return `<div class="subject-card">
+      <div class="subject-name">${subj.name} ${isFull ? '<span class="full-badge">마감</span>' : ''}</div>
+      <div class="subject-desc">${subj.desc}</div>
+      <div class="subject-bar-wrap"><div class="subject-bar ${barCls}" style="width:${pct}%"></div></div>
+      <div class="subject-count">${cnt} / ${CAPACITY}명 (${Math.round(pct)}%)</div>
+    </div>`;
+  }).join('');
+
+  // Class preference table
+  const classPrefHtml = CLASSES.map(cls => {
+    const classStudents = students.filter(s => s.cls === cls.num && s.chosen !== null);
+    if (classStudents.length === 0) return '';
+    const prefCount = {};
+    SUBJECTS.forEach(s => prefCount[s.id] = 0);
+    classStudents.forEach(s => { if (s.chosen) prefCount[s.chosen]++; });
+    const top = SUBJECTS.map(s => ({subj: s, cnt: prefCount[s.id]})).sort((a,b)=>b.cnt-a.cnt).slice(0,3);
+    return `<div style="margin-bottom:12px; padding:14px; background:#f8fdf9; border-radius:8px; border-left:3px solid var(--green-light);">
+      <div style="font-weight:700; font-size:13px; margin-bottom:8px;">${cls.num}반 ${cls.name}</div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        ${top.map((t,i) => `<span style="font-size:12px; padding:3px 10px; border-radius:12px; background:${['#dcfce7','#fef9c3','#f0f0f0'][i]}; color:${['#166534','#854d0e','#555'][i]};">
+          ${i+1}위 ${t.subj.name} ${t.cnt}명
+        </span>`).join('')}
+      </div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('class-pref-table').innerHTML = classPrefHtml || '<div style="color:var(--gray); font-size:13px; padding:16px;">시뮬레이션을 먼저 실행해주세요.</div>';
+}
+
+// ========== INIT ==========
+renderStudentTable(null, '');
+renderSimResultGrid();
+
+// subject grid default
+document.getElementById('subject-grid-apply').innerHTML = '';
+</script>
+</body>
+</html>
